@@ -20,7 +20,6 @@
     --warm-white: #fdfbf5;
   }
 
-  /* Perbaikan: Pastikan pointer-events tetap aktif pada tombol */
   * { margin: 0; padding: 0; box-sizing: border-box; }
 
   body {
@@ -28,10 +27,10 @@
     background: var(--matcha-paper);
     color: var(--ink);
     overflow-x: hidden;
-    cursor: none; /* Tetap menggunakan cursor kustom */
+    cursor: none;
   }
 
-  /* ====== CUSTOM CURSOR ====== */
+  /* Custom cursor */
   .cursor {
     width: 12px; height: 12px;
     background: var(--matcha-mid);
@@ -56,84 +55,834 @@
     opacity: 0.6;
   }
 
-  /* Animasi saat hover tombol */
-  .cursor.active { width: 20px; height: 20px; background: var(--gold); }
-  .cursor-ring.active { width: 50px; height: 50px; border-color: var(--gold); }
-
-  /* ====== TOAST NOTIFICATION ====== */
-  #toast-container {
+  /* Noise texture overlay */
+  body::before {
+    content: '';
     position: fixed;
-    bottom: 30px;
-    right: 30px;
-    z-index: 10000;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
   }
-  .toast {
+
+  /* ====== NAV ====== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 1.5rem 4rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: rgba(242, 237, 227, 0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(74, 140, 80, 0.2);
+  }
+
+  .nav-logo {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--matcha-deep);
+    letter-spacing: 0.05em;
+    line-height: 1;
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-logo small {
+    display: block;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    font-weight: 400;
+    color: var(--matcha-mid);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 3rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--matcha-dark);
+    position: relative;
+    transition: color 0.3s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 1px;
+    background: var(--gold);
+    transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-links a:hover::after { width: 100%; }
+
+  .nav-cta {
     background: var(--matcha-deep);
-    color: white;
+    color: var(--matcha-cream) !important;
+    padding: 0.6rem 1.5rem;
+    border-radius: 0;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .nav-cta:hover { background: var(--gold); color: var(--ink) !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* ====== HERO ====== */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-left {
+    background: var(--matcha-deep);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 8rem 5rem 5rem 5rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Asanoha pattern background */
+  .hero-left::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      repeating-linear-gradient(60deg, transparent, transparent 20px, rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px),
+      repeating-linear-gradient(-60deg, transparent, transparent 20px, rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px),
+      repeating-linear-gradient(0deg, transparent, transparent 20px, rgba(255,255,255,0.015) 20px, rgba(255,255,255,0.015) 21px);
+  }
+
+  .hero-kanji {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 8rem;
+    color: rgba(122, 184, 126, 0.12);
+    position: absolute;
+    right: -1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    writing-mode: vertical-rl;
+    line-height: 1;
+    pointer-events: none;
+    animation: fadeInRight 1.5s ease forwards;
+    opacity: 0;
+  }
+
+  .hero-tag {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--matcha-light);
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.8s ease 0.2s forwards;
+    opacity: 0;
+  }
+
+  .hero-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 800;
+    color: var(--warm-white);
+    line-height: 1.05;
+    margin-bottom: 1.5rem;
+    animation: fadeInUp 0.8s ease 0.4s forwards;
+    opacity: 0;
+  }
+  .hero-title .italic {
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+    color: var(--gold-light);
+  }
+
+  .hero-desc {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.9rem;
+    color: var(--matcha-pale);
+    line-height: 1.9;
+    max-width: 380px;
+    margin-bottom: 3rem;
+    font-weight: 300;
+    animation: fadeInUp 0.8s ease 0.6s forwards;
+    opacity: 0;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 1rem;
+    animation: fadeInUp 0.8s ease 0.8s forwards;
+    opacity: 0;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: var(--matcha-deep);
+    padding: 1rem 2.5rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.8rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    transition: all 0.3s;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    font-weight: 600;
+  }
+  .btn-primary:hover {
+    background: var(--gold-light);
+    transform: translateY(-2px);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--matcha-pale);
     padding: 1rem 2rem;
     font-family: 'Noto Serif JP', serif;
     font-size: 0.8rem;
-    margin-top: 10px;
-    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
-    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-    animation: slideIn 0.5s ease forwards;
-  }
-  @keyframes slideIn {
-    from { transform: translateX(100%); opacity: 0; }
-    to { transform: translateX(0); opacity: 1; }
-  }
-
-  /* ====== INTERACTIVE BUTTON ANIMATION ====== */
-  .card-btn, .btn-primary, .btn-order {
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    border: 1px solid rgba(184, 217, 186, 0.3);
     cursor: none;
-    pointer-events: auto; /* Pastikan bisa diklik */
-    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: all 0.3s;
   }
-  
-  /* Animasi "Pop" saat diklik */
-  .card-btn:active, .btn-primary:active, .btn-order:active {
-    transform: scale(0.85);
+  .btn-secondary:hover {
+    border-color: var(--matcha-light);
+    color: var(--matcha-light);
   }
 
-  /* ====== STYLES DARI KODE ASLI (DISEDERHANAKAN) ====== */
-  /* (Bagian CSS lainnya tetap sama seperti kode Anda sebelumnya) */
-  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; opacity: 0.4; }
-  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.5rem 4rem; display: flex; justify-content: space-between; align-items: center; background: rgba(242, 237, 227, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(74, 140, 80, 0.2); }
-  .nav-logo { font-family: 'Shippori Mincho', serif; font-size: 1.5rem; font-weight: 800; color: var(--matcha-deep); letter-spacing: 0.05em; line-height: 1; }
-  .nav-logo span { color: var(--gold); }
-  .nav-logo small { display: block; font-size: 0.6rem; letter-spacing: 0.3em; font-weight: 400; color: var(--matcha-mid); text-transform: uppercase; }
-  .nav-links { display: flex; gap: 3rem; list-style: none; }
-  .nav-links a { text-decoration: none; font-family: 'Noto Serif JP', serif; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--matcha-dark); position: relative; transition: color 0.3s; }
-  .nav-cta { background: var(--matcha-deep); color: var(--matcha-cream) !important; padding: 0.6rem 1.5rem; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); }
-  
-  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
-  .hero-left { background: var(--matcha-deep); display: flex; flex-direction: column; justify-content: center; padding: 8rem 5rem 5rem 5rem; position: relative; }
-  .hero-title { font-family: 'Shippori Mincho', serif; font-size: clamp(3rem, 5vw, 5.5rem); color: var(--warm-white); line-height: 1.05; margin-bottom: 1.5rem; }
-  .hero-title .italic { font-style: italic; color: var(--gold-light); }
-  .btn-primary { background: var(--gold); color: var(--matcha-deep); padding: 1rem 2.5rem; border: none; font-weight: 600; clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%); }
-  
-  .hero-right { background: var(--matcha-cream); position: relative; display: flex; align-items: center; justify-content: center; }
-  .cup-visual { position: relative; z-index: 2; animation: floatCup 6s ease-in-out infinite; }
-  @keyframes floatCup { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-20px) rotate(2deg); } }
+  .hero-stats {
+    display: flex;
+    gap: 3rem;
+    margin-top: 4rem;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    animation: fadeInUp 0.8s ease 1s forwards;
+    opacity: 0;
+  }
+  .stat-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gold-light);
+  }
+  .stat-label {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--matcha-pale);
+    margin-top: 0.2rem;
+  }
 
-  .section-menu { padding: 8rem 5rem; background: var(--matcha-paper); }
-  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
-  .menu-card { background: var(--warm-white); padding: 3rem 2.5rem; position: relative; border: 1px solid rgba(74, 140, 80, 0.08); }
-  .card-name { font-family: 'Shippori Mincho', serif; font-size: 1.5rem; color: var(--matcha-deep); }
-  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
-  .card-price { font-family: 'Shippori Mincho', serif; font-size: 1.4rem; color: var(--matcha-dark); }
-  .card-btn { width: 45px; height: 45px; background: var(--matcha-deep); border: none; color: white; font-size: 1.5rem; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); display: flex; align-items: center; justify-content: center; }
-  
+  .hero-right {
+    background: var(--matcha-cream);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-right::before {
+    content: '抹茶';
+    font-family: 'Noto Serif JP', serif;
+    font-size: 22rem;
+    color: rgba(74, 140, 80, 0.06);
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .cup-visual {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    animation: floatCup 6s ease-in-out infinite;
+  }
+
+  @keyframes floatCup {
+    0%, 100% { transform: translateY(0px) rotate(-2deg); }
+    50% { transform: translateY(-20px) rotate(2deg); }
+  }
+
+  .cup-svg {
+    width: 280px;
+    filter: drop-shadow(0 30px 60px rgba(45, 90, 49, 0.3));
+  }
+
+  .steam {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  .steam span {
+    display: inline-block;
+    width: 3px;
+    height: 40px;
+    background: linear-gradient(to top, rgba(74,140,80,0.4), transparent);
+    border-radius: 10px;
+    margin: 0 6px;
+    animation: steam 3s ease-in-out infinite;
+  }
+  .steam span:nth-child(2) { animation-delay: 0.5s; height: 55px; }
+  .steam span:nth-child(3) { animation-delay: 1s; height: 45px; }
+
+  @keyframes steam {
+    0% { transform: scaleX(1) translateY(0); opacity: 0.4; }
+    50% { transform: scaleX(1.5) translateY(-15px); opacity: 0.6; }
+    100% { transform: scaleX(0.8) translateY(-35px); opacity: 0; }
+  }
+
+  .floating-leaves {
+    position: absolute;
+    inset: 0;
+  }
+  .leaf {
+    position: absolute;
+    width: 20px; height: 20px;
+    border-radius: 50% 0;
+    background: var(--matcha-light);
+    opacity: 0.15;
+    animation: leafFloat linear infinite;
+  }
+
+  @keyframes leafFloat {
+    0% { transform: translateY(110%) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.15; }
+    90% { opacity: 0.15; }
+    100% { transform: translateY(-10%) rotate(360deg); opacity: 0; }
+  }
+
+  /* ====== SECTION: MENU ====== */
+  .section-menu {
+    padding: 8rem 5rem;
+    background: var(--matcha-paper);
+    position: relative;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 5rem;
+  }
+
+  .section-kanji-label {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--matcha-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .section-kanji-label::before,
+  .section-kanji-label::after {
+    content: '';
+    width: 60px; height: 1px;
+    background: var(--matcha-pale);
+  }
+
+  .section-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    font-weight: 800;
+    color: var(--matcha-deep);
+    line-height: 1.1;
+  }
+  .section-title .accent {
+    color: var(--gold);
+    font-family: 'DM Serif Display', serif;
+    font-style: italic;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+  }
+
+  .menu-card {
+    background: var(--warm-white);
+    padding: 3rem 2.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    cursor: none;
+    border: 1px solid rgba(74, 140, 80, 0.08);
+  }
+
+  .menu-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 100%; height: 3px;
+    background: linear-gradient(to right, var(--matcha-mid), var(--gold));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s;
+  }
+  .menu-card:hover::before { transform: scaleX(1); }
+
+  .menu-card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(74,140,80,0.03), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .menu-card:hover::after { opacity: 1; }
+  .menu-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(45,90,49,0.12); }
+
+  .card-num {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--matcha-pale);
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+  }
+
+  .card-icon {
+    font-size: 3rem;
+    margin-bottom: 1.5rem;
+    display: block;
+    filter: grayscale(30%);
+    transition: filter 0.3s;
+  }
+  .menu-card:hover .card-icon { filter: grayscale(0%); }
+
+  .card-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: var(--matcha-deep);
+    margin-bottom: 0.3rem;
+  }
+
+  .card-name-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.75rem;
+    color: var(--matcha-mid);
+    letter-spacing: 0.2em;
+    margin-bottom: 1rem;
+  }
+
+  .card-desc {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.8rem;
+    color: #6b7c6b;
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 2rem;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .card-price {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--matcha-dark);
+  }
+  .card-price small {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--matcha-light);
+    font-family: 'Noto Serif JP', serif;
+    letter-spacing: 0.1em;
+    margin-right: 0.2rem;
+  }
+
+  .card-btn {
+    width: 40px; height: 40px;
+    background: var(--matcha-deep);
+    border: none;
+    cursor: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+    clip-path: polygon(6px 0%, 100% 0%, calc(100% - 6px) 100%, 0% 100%);
+    transition: background 0.3s;
+  }
+  .card-btn:hover { background: var(--gold); color: var(--matcha-deep); }
+
+  /* ====== ABOUT STRIP ====== */
+  .about-strip {
+    background: var(--matcha-deep);
+    padding: 7rem 5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8rem;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .about-strip::before {
+    content: '一 茶 道';
+    font-family: 'Noto Serif JP', serif;
+    font-size: 14rem;
+    color: rgba(255,255,255,0.02);
+    position: absolute;
+    right: -2rem;
+    bottom: -2rem;
+    writing-mode: vertical-rl;
+    line-height: 1;
+    letter-spacing: 0.2em;
+  }
+
+  .about-label {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+
+  .about-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(2rem, 3vw, 3.5rem);
+    font-weight: 800;
+    color: var(--warm-white);
+    line-height: 1.15;
+    margin-bottom: 2rem;
+  }
+
+  .about-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: var(--matcha-pale);
+    line-height: 2;
+    font-weight: 300;
+    margin-bottom: 1rem;
+  }
+
+  .pillars {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .pillar {
+    padding: 1.5rem;
+    border: 1px solid rgba(122, 184, 126, 0.2);
+    position: relative;
+    transition: border-color 0.3s;
+  }
+  .pillar:hover { border-color: var(--gold); }
+
+  .pillar-icon {
+    font-size: 1.5rem;
+    margin-bottom: 0.8rem;
+    display: block;
+  }
+
+  .pillar-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--matcha-light);
+    margin-bottom: 0.4rem;
+    letter-spacing: 0.05em;
+  }
+
+  .pillar-text {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.72rem;
+    color: rgba(184, 217, 186, 0.6);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ====== TESTIMONIALS ====== */
+  .testi-section {
+    padding: 8rem 5rem;
+    background: var(--matcha-cream);
+    text-align: center;
+  }
+
+  .testi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-top: 5rem;
+    text-align: left;
+  }
+
+  .testi-card {
+    background: var(--warm-white);
+    padding: 2.5rem;
+    position: relative;
+    border-top: 3px solid var(--matcha-light);
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .testi-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-3px);
+  }
+
+  .testi-quote {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: #5a6e5a;
+    line-height: 1.9;
+    font-weight: 300;
+    font-style: italic;
+    margin-bottom: 1.5rem;
+  }
+
+  .testi-star {
+    color: var(--gold);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  .testi-author {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .testi-avatar {
+    width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--matcha-mid);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    color: white;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .testi-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--matcha-deep);
+  }
+  .testi-city {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.68rem;
+    color: var(--matcha-mid);
+    letter-spacing: 0.15em;
+  }
+
+  /* ====== ORDER BANNER ====== */
+  .order-banner {
+    padding: 6rem 5rem;
+    background: linear-gradient(135deg, var(--matcha-dark), var(--matcha-deep));
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .order-banner::before {
+    content: '注文';
+    font-family: 'Noto Serif JP', serif;
+    font-size: 20rem;
+    color: rgba(255,255,255,0.03);
+    position: absolute;
+    right: 3rem;
+    top: 50%;
+    transform: translateY(-50%);
+    line-height: 1;
+  }
+
+  .order-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: clamp(2rem, 3.5vw, 3.5rem);
+    font-weight: 800;
+    color: var(--warm-white);
+    line-height: 1.1;
+  }
+  .order-title span {
+    color: var(--gold-light);
+    font-style: italic;
+    font-family: 'DM Serif Display', serif;
+  }
+
+  .order-sub {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.85rem;
+    color: var(--matcha-pale);
+    margin-top: 1rem;
+    font-weight: 300;
+  }
+
+  .order-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    align-items: flex-end;
+    position: relative;
+    z-index: 2;
+  }
+
+  .btn-order {
+    background: var(--gold);
+    color: var(--matcha-deep);
+    padding: 1.2rem 3rem;
+    font-family: 'Shippori Mincho', serif;
+    font-size: 1rem;
+    letter-spacing: 0.15em;
+    font-weight: 800;
+    border: none;
+    cursor: none;
+    clip-path: polygon(14px 0%, 100% 0%, calc(100% - 14px) 100%, 0% 100%);
+    transition: all 0.3s;
+  }
+  .btn-order:hover { background: var(--gold-light); transform: scale(1.03); }
+
+  .order-note {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.7rem;
+    color: rgba(184,217,186,0.5);
+    letter-spacing: 0.15em;
+  }
+
+  /* ====== FOOTER ====== */
+  footer {
+    background: var(--ink);
+    padding: 4rem 5rem 2rem;
+    color: var(--matcha-pale);
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 4rem;
+    margin-bottom: 3rem;
+  }
+
+  .footer-brand .nav-logo {
+    color: var(--warm-white);
+    margin-bottom: 1rem;
+    display: inline-block;
+  }
+
+  .footer-tagline {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.8rem;
+    color: rgba(184,217,186,0.5);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-social {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .social-btn {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(122,184,126,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    color: var(--matcha-light);
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .social-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .footer-col-title {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--warm-white);
+    margin-bottom: 1.5rem;
+  }
+
+  .footer-links { list-style: none; }
+  .footer-links li {
+    margin-bottom: 0.75rem;
+  }
+  .footer-links a {
+    text-decoration: none;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.78rem;
+    color: rgba(184,217,186,0.5);
+    font-weight: 300;
+    letter-spacing: 0.05em;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .footer-bottom {
+    border-top: 1px solid rgba(255,255,255,0.06);
+    padding-top: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.7rem;
+    color: rgba(184,217,186,0.3);
+    letter-spacing: 0.1em;
+  }
+
+  .footer-jp {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.9rem;
+    color: rgba(184,217,186,0.15);
+    letter-spacing: 0.5em;
+  }
+
+  /* ====== ANIMATIONS ====== */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeInRight {
+    from { opacity: 0; transform: translateY(-50%) translateX(30px); }
+    to { opacity: 0.08; transform: translateY(-50%) translateX(0); }
+  }
+
   /* Scroll reveal */
-  .reveal { opacity: 0; transform: translateY(40px); transition: 0.8s all ease; }
-  .reveal.visible { opacity: 1; transform: translateY(0); }
-
-  /* Perbaikan Responsif Ringkas */
-  @media (max-width: 992px) {
-    .hero, .menu-grid { grid-template-columns: 1fr; }
-    .hero-right { min-height: 400px; }
-    nav { padding: 1rem 2rem; }
-    .nav-links { display: none; }
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
   }
 </style>
 </head>
@@ -141,124 +890,359 @@
 
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"></div>
-<div id="toast-container"></div>
 
+<!-- NAV -->
 <nav>
-  <div class="nav-logo">抹茶 <span>Midori</span><small>Authentic Japanese Matcha</small></div>
+  <div class="nav-logo">
+    抹茶 <span>Midori</span>
+    <small>Authentic Japanese Matcha</small>
+  </div>
   <ul class="nav-links">
-    <li><a href="#menu">Menu</a></li>
+    <li><a href="#">Menu</a></li>
     <li><a href="#">Story</a></li>
+    <li><a href="#">Lokasi</a></li>
     <li><a href="#" class="nav-cta">Pesan Sekarang</a></li>
   </ul>
 </nav>
 
+<!-- HERO -->
 <section class="hero">
   <div class="hero-left">
-    <h1 class="hero-title">Rasa <span class="italic">Autentik</span><br>Jepang</h1>
-    <p style="color: var(--matcha-pale); margin-bottom: 2rem;">Matcha kualitas ceremonial dari Uji, Kyoto.</p>
+    <div class="hero-kanji">抹茶の道</div>
+    <p class="hero-tag">抹茶ラテ — Kyoto Style Since 2020</p>
+    <h1 class="hero-title">Rasa <span class="italic">Autentik</span><br>Jepang dalam<br>Setiap Tegukan</h1>
+    <p class="hero-desc">Dibuat dari bubuk matcha grade ceremonial pilihan dari ladang teh Uji, Kyoto — disajikan dengan harmoni sempurna antara tradisi dan modernitas.</p>
     <div class="hero-btns">
-      <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Lihat Menu →</button>
+      <button class="btn-primary">Lihat Menu →</button>
+      <button class="btn-secondary">Tentang Kami</button>
+    </div>
+    <div class="hero-stats">
+      <div>
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Matcha Organik</div>
+      </div>
+      <div>
+        <div class="stat-num">12+</div>
+        <div class="stat-label">Varian Menu</div>
+      </div>
+      <div>
+        <div class="stat-num">4.9★</div>
+        <div class="stat-label">Rating Pelanggan</div>
+      </div>
     </div>
   </div>
+
   <div class="hero-right">
+    <div class="floating-leaves" id="leaves"></div>
     <div class="cup-visual">
-       <img src="https://cdn-icons-png.flaticon.com/512/3234/3234857.png" width="200" alt="Matcha Cup">
+      <div class="steam">
+        <span></span><span></span><span></span>
+      </div>
+      <svg class="cup-svg" viewBox="0 0 280 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- Saucer -->
+        <ellipse cx="140" cy="300" rx="90" ry="14" fill="#4a8c50" opacity="0.3"/>
+        <ellipse cx="140" cy="295" rx="80" ry="10" fill="#2d5a31" opacity="0.6"/>
+        <!-- Cup body -->
+        <path d="M60 140 Q55 270 80 290 Q140 310 200 290 Q225 270 220 140 Z" fill="#f2ede3"/>
+        <path d="M60 140 Q55 270 80 290 Q140 310 200 290 Q225 270 220 140 Z" fill="url(#cupGrad)"/>
+        <!-- Inner top (matcha liquid) -->
+        <ellipse cx="140" cy="140" rx="80" ry="22" fill="#4a8c50"/>
+        <ellipse cx="140" cy="138" rx="76" ry="18" fill="#5fa465"/>
+        <!-- Latte art - circle pattern -->
+        <ellipse cx="140" cy="138" rx="40" ry="11" fill="#7ab87e" opacity="0.6"/>
+        <ellipse cx="140" cy="138" rx="20" ry="6" fill="#9ed0a2" opacity="0.7"/>
+        <!-- Cup rim -->
+        <ellipse cx="140" cy="140" rx="80" ry="22" fill="none" stroke="#d4c5a9" stroke-width="2.5"/>
+        <!-- Handle -->
+        <path d="M220 175 Q260 175 260 210 Q260 245 220 245" stroke="#d4c5a9" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <!-- Shine -->
+        <path d="M85 175 Q88 230 95 265" stroke="white" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.25"/>
+        <!-- Cup bottom detail -->
+        <path d="M80 290 Q140 308 200 290" stroke="#c9b99a" stroke-width="2" fill="none"/>
+        <defs>
+          <linearGradient id="cupGrad" x1="60" y1="140" x2="220" y2="300" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#e8dfd0" stop-opacity="0"/>
+            <stop offset="100%" stop-color="#c9b99a" stop-opacity="0.5"/>
+          </linearGradient>
+        </defs>
+      </svg>
     </div>
   </div>
 </section>
 
-<section class="section-menu" id="menu">
-  <div style="text-align: center; margin-bottom: 3rem;">
-    <h2 style="font-size: 3rem; color: var(--matcha-deep);">Menu Pilihan</h2>
+<!-- MENU -->
+<section class="section-menu">
+  <div class="section-header reveal">
+    <div class="section-kanji-label">メニュー — Pilihan Kami</div>
+    <h2 class="section-title">Menu <span class="accent">Andalan</span></h2>
   </div>
 
   <div class="menu-grid">
+    <!-- Card 1 -->
     <div class="menu-card reveal">
-      <div class="card-name">Classic Matcha</div>
-      <p style="font-size: 0.8rem; margin: 1rem 0;">Pure Uji Matcha & Steamed Milk.</p>
+      <div class="card-num">01 — シグネチャー</div>
+      <span class="card-icon">🍵</span>
+      <div class="card-name">Classic Matcha Latte</div>
+      <div class="card-name-jp">クラシック抹茶ラテ</div>
+      <p class="card-desc">Matcha ceremonial grade Uji, steamed milk susu segar pilihan, dengan sentuhan vanilla alami yang lembut dan memanjakan.</p>
       <div class="card-footer">
-        <div class="card-price">38k</div>
-        <button class="card-btn" onclick="addToCart('Classic Matcha')">+</button>
+        <div class="card-price"><small>Rp</small>38.000</div>
+        <button class="card-btn">+</button>
       </div>
     </div>
 
+    <!-- Card 2 -->
     <div class="menu-card reveal">
+      <div class="card-num">02 — アイス</div>
+      <span class="card-icon">🧊</span>
+      <div class="card-name">Iced Matcha Latte</div>
+      <div class="card-name-jp">アイス抹茶ラテ</div>
+      <p class="card-desc">Kesegaran matcha premium dengan es batu kristal dan susu full cream — pilihan sempurna di hari yang terik.</p>
+      <div class="card-footer">
+        <div class="card-price"><small>Rp</small>35.000</div>
+        <button class="card-btn">+</button>
+      </div>
+    </div>
+
+    <!-- Card 3 -->
+    <div class="menu-card reveal">
+      <div class="card-num">03 — ハニー</div>
+      <span class="card-icon">🍯</span>
+      <div class="card-name">Honey Matcha</div>
+      <div class="card-name-jp">ハニー抹茶ラテ</div>
+      <p class="card-desc">Harmoni sempurna antara matcha yang pahit elegan dengan manisnya madu hutan asli Jawa yang kaya mineral.</p>
+      <div class="card-footer">
+        <div class="card-price"><small>Rp</small>42.000</div>
+        <button class="card-btn">+</button>
+      </div>
+    </div>
+
+    <!-- Card 4 -->
+    <div class="menu-card reveal">
+      <div class="card-num">04 — ダーティ</div>
+      <span class="card-icon">☕</span>
       <div class="card-name">Dirty Matcha</div>
-      <p style="font-size: 0.8rem; margin: 1rem 0;">Matcha with Espresso Shot.</p>
+      <div class="card-name-jp">ダーティー抹茶</div>
+      <p class="card-desc">Espresso single origin yang tegas bertemu matcha yang halus — dua dunia, satu harmoni yang berani untuk jiwa yang kuat.</p>
       <div class="card-footer">
-        <div class="card-price">48k</div>
-        <button class="card-btn" onclick="addToCart('Dirty Matcha')">+</button>
+        <div class="card-price"><small>Rp</small>48.000</div>
+        <button class="card-btn">+</button>
       </div>
     </div>
 
+    <!-- Card 5 -->
     <div class="menu-card reveal">
-      <div class="card-name">Oatmilk Matcha</div>
-      <p style="font-size: 0.8rem; margin: 1rem 0;">Plant-based creamy goodness.</p>
+      <div class="card-num">05 — オーツ</div>
+      <span class="card-icon">🌾</span>
+      <div class="card-name">Oat Matcha Latte</div>
+      <div class="card-name-jp">オーツ麦抹茶ラテ</div>
+      <p class="card-desc">Pilihan sehat berbasis nabati — matcha premium dengan oat milk creamy yang ringan namun tetap kaya rasa.</p>
       <div class="card-footer">
-        <div class="card-price">45k</div>
-        <button class="card-btn" onclick="addToCart('Oatmilk Matcha')">+</button>
+        <div class="card-price"><small>Rp</small>45.000</div>
+        <button class="card-btn">+</button>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="menu-card reveal">
+      <div class="card-num">06 — 季節限定</div>
+      <span class="card-icon">🌸</span>
+      <div class="card-name">Sakura Matcha</div>
+      <div class="card-name-jp">桜抹茶ラテ</div>
+      <p class="card-desc">Edisi terbatas — matcha dengan sirop sakura asli Jepang dan taburan bubuk bunga sakura yang cantik dan harum.</p>
+      <div class="card-footer">
+        <div class="card-price"><small>Rp</small>52.000</div>
+        <button class="card-btn">+</button>
       </div>
     </div>
   </div>
 </section>
 
-<script>
-  // 1. CUSTOM CURSOR LOGIC
-  const cursor = document.getElementById('cursor');
-  const cursorRing = document.getElementById('cursorRing');
-  const buttons = document.querySelectorAll('button, a');
+<!-- ABOUT STRIP -->
+<section class="about-strip">
+  <div class="reveal">
+    <p class="about-label">茶道の精神 — Filosofi Kami</p>
+    <h2 class="about-title">Lebih dari Sekadar<br>Minuman, Ini adalah<br>Sebuah Ritual</h2>
+    <p class="about-text">Di Midori Matcha, kami percaya bahwa secangkir matcha latte yang baik dimulai dari proses yang dihormati — dari ladang teh hingga cangkir yang ada di tanganmu.</p>
+    <p class="about-text">Setiap proses kami terinspirasi dari <em>Chado</em> (茶道), seni minum teh Jepang yang telah berusia berabad-abad, yang mengajarkan ketenangan, ketulusan, dan keindahan dalam kesederhanaan.</p>
+  </div>
 
-  document.addEventListener('mousemove', (e) => {
+  <div class="pillars reveal">
+    <div class="pillar">
+      <span class="pillar-icon">🌿</span>
+      <div class="pillar-title">Kualitas Terbaik</div>
+      <p class="pillar-text">Matcha ceremonial grade langsung dari petani Uji, Kyoto</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">✦</span>
+      <div class="pillar-title">Proses Autentik</div>
+      <p class="pillar-text">Dibuat dengan teknik tradisional chasen dan whisk bambu</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">🤍</span>
+      <div class="pillar-title">Bahan Segar</div>
+      <p class="pillar-text">Susu lokal segar dan bahan-bahan natural tanpa pengawet</p>
+    </div>
+    <div class="pillar">
+      <span class="pillar-icon">♻️</span>
+      <div class="pillar-title">Ramah Lingkungan</div>
+      <p class="pillar-text">Kemasan biodegradable dan program refill cup berhadiah</p>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi-section">
+  <div class="reveal">
+    <div class="section-kanji-label">お客様の声 — Ulasan</div>
+    <h2 class="section-title">Apa Kata <span class="accent">Pelanggan</span> Kami</h2>
+  </div>
+
+  <div class="testi-grid">
+    <div class="testi-card reveal">
+      <div class="testi-star">★★★★★</div>
+      <p class="testi-quote">"Ini adalah matcha latte terbaik yang pernah aku coba di Indonesia. Rasanya beneran seperti di Kyoto — pahitnya pas, susunya creamy, dan latte art-nya cantik banget. Jadi minuman rutinku setiap pagi."</p>
+      <div class="testi-author">
+        <div class="testi-avatar">A</div>
+        <div>
+          <div class="testi-name">Aisha Ramadhani</div>
+          <div class="testi-city">Jakarta Selatan</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="testi-star">★★★★★</div>
+      <p class="testi-quote">"Honestly, saya skeptis awalnya tapi begitu coba Dirty Matcha-nya langsung jatuh cinta. Kombinasi espresso dan matcha-nya berani banget tapi tetap seimbang. Highly recommended untuk pecinta kopi!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">R</div>
+        <div>
+          <div class="testi-name">Rizky Firmansyah</div>
+          <div class="testi-city">Bandung</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="testi-card reveal">
+      <div class="testi-star">★★★★★</div>
+      <p class="testi-quote">"Konsepnya keren banget, Japanese vibes-nya kerasa dari dekorasi sampai ke packaging-nya. Sakura Matcha-nya limited tapi worth it banget. Semoga bisa hadir terus di menu permanennya!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar">D</div>
+        <div>
+          <div class="testi-name">Dina Puspitasari</div>
+          <div class="testi-city">Surabaya</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ORDER BANNER -->
+<section class="order-banner">
+  <div class="reveal">
+    <h2 class="order-title">Siap Merasakan<br><span>Harmoni Rasa</span><br>Matcha Terbaik?</h2>
+    <p class="order-sub">Pesan sekarang via aplikasi kami atau kunjungi gerai terdekat</p>
+  </div>
+  <div class="order-actions reveal">
+    <button class="btn-order">Pesan Sekarang →</button>
+    <span class="order-note">🚀 Pengiriman 30 menit atau gratis</span>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="nav-logo">
+        抹茶 <span>Midori</span>
+        <small>Authentic Japanese Matcha</small>
+      </div>
+      <p class="footer-tagline">Membawa ketenangan ritual teh Jepang ke dalam keseharian Anda melalui setiap tegukan matcha latte yang kami sajikan.</p>
+      <div class="footer-social">
+        <a href="#" class="social-btn">ig</a>
+        <a href="#" class="social-btn">tk</a>
+        <a href="#" class="social-btn">wa</a>
+      </div>
+    </div>
+    <div>
+      <div class="footer-col-title">Menu</div>
+      <ul class="footer-links">
+        <li><a href="#">Classic Matcha Latte</a></li>
+        <li><a href="#">Iced Matcha</a></li>
+        <li><a href="#">Honey Matcha</a></li>
+        <li><a href="#">Dirty Matcha</a></li>
+        <li><a href="#">Oat Matcha</a></li>
+        <li><a href="#">Sakura Matcha</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Informasi</div>
+      <ul class="footer-links">
+        <li><a href="#">Tentang Kami</a></li>
+        <li><a href="#">Lokasi Gerai</a></li>
+        <li><a href="#">Franchise</a></li>
+        <li><a href="#">Karir</a></li>
+        <li><a href="#">Blog</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Kontak</div>
+      <ul class="footer-links">
+        <li><a href="#">WhatsApp Kami</a></li>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">TikTok</a></li>
+        <li><a href="#">Email Kami</a></li>
+        <li><a href="#">0812-3456-7890</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2025 Midori Matcha. All rights reserved. Made with 🍵 in Indonesia.</span>
+    <span class="footer-jp">茶 道 一 服</span>
+  </div>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
     cursor.style.left = e.clientX + 'px';
     cursor.style.top = e.clientY + 'px';
-    
-    // Ring mengikuti dengan sedikit delay (efek smooth)
-    cursorRing.style.left = e.clientX + 'px';
-    cursorRing.style.top = e.clientY + 'px';
-  });
-
-  buttons.forEach(btn => {
-    btn.addEventListener('mouseenter', () => {
-      cursor.classList.add('active');
-      cursorRing.classList.add('active');
-    });
-    btn.addEventListener('mouseleave', () => {
-      cursor.classList.remove('active');
-      cursorRing.classList.remove('active');
-    });
-  });
-
-  // 2. ADD TO CART ANIMATION & LOGIC
-  function addToCart(itemName) {
-    // Buat notifikasi toast
-    const container = document.getElementById('toast-container');
-    const toast = document.createElement('div');
-    toast.className = 'toast';
-    toast.innerHTML = `🍵 <b>${itemName}</b> ditambahkan ke keranjang!`;
-    
-    container.appendChild(toast);
-
-    // Hapus notifikasi setelah 3 detik
     setTimeout(() => {
-      toast.style.opacity = '0';
-      toast.style.transform = 'translateX(100%)';
-      toast.style.transition = '0.5s';
-      setTimeout(() => toast.remove(), 500);
-    }, 3000);
+      ring.style.left = e.clientX + 'px';
+      ring.style.top = e.clientY + 'px';
+    }, 60);
+  });
+
+  // Floating leaves
+  const leavesContainer = document.getElementById('leaves');
+  for (let i = 0; i < 12; i++) {
+    const leaf = document.createElement('div');
+    leaf.className = 'leaf';
+    leaf.style.cssText = `
+      left: ${Math.random() * 90 + 5}%;
+      width: ${Math.random() * 18 + 10}px;
+      height: ${Math.random() * 18 + 10}px;
+      animation-duration: ${Math.random() * 10 + 8}s;
+      animation-delay: ${Math.random() * 8}s;
+      opacity: ${Math.random() * 0.15 + 0.05};
+      background: hsl(${120 + Math.random() * 30}, 45%, ${40 + Math.random() * 20}%);
+    `;
+    leavesContainer.appendChild(leaf);
   }
 
-  // 3. SCROLL REVEAL LOGIC
-  const observerOptions = { threshold: 0.1 };
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach((entry, i) => {
       if (entry.isIntersecting) {
-        entry.target.classList.add('visible');
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
       }
     });
-  }, observerOptions);
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
 
-  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+  reveals.forEach(el => observer.observe(el));
 </script>
-
 </body>
 </html>
