@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>抹茶 Midori Matcha — Authentic Japanese Matcha Latte</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;700&family=Shippori+Mincho:wght@400;600;800&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --matcha-deep: #1a3a1f;
+    --matcha-dark: #2d5a31;
+    --matcha-mid: #4a8c50;
+    --matcha-light: #7ab87e;
+    --matcha-pale: #b8d9ba;
+    --matcha-cream: #f2ede3;
+    --matcha-paper: #faf7f0;
+    --gold: #c9a84c;
+    --gold-light: #e8cc7a;
+    --ink: #1a1a18;
+    --warm-white: #fdfbf5;
+  }
+
+  /* Perbaikan: Pastikan pointer-events tetap aktif pada tombol */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Serif Display', 'Noto Serif JP', serif;
+    background: var(--matcha-paper);
+    color: var(--ink);
+    overflow-x: hidden;
+    cursor: none; /* Tetap menggunakan cursor kustom */
+  }
+
+  /* ====== CUSTOM CURSOR ====== */
+  .cursor {
+    width: 12px; height: 12px;
+    background: var(--matcha-mid);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.3s, height 0.3s, background 0.3s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1.5px solid var(--matcha-mid);
+    border-radius: 50%;
+    position: fixed;
+    top: 0; left: 0;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+    opacity: 0.6;
+  }
+
+  /* Animasi saat hover tombol */
+  .cursor.active { width: 20px; height: 20px; background: var(--gold); }
+  .cursor-ring.active { width: 50px; height: 50px; border-color: var(--gold); }
+
+  /* ====== TOAST NOTIFICATION ====== */
+  #toast-container {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    z-index: 10000;
+  }
+  .toast {
+    background: var(--matcha-deep);
+    color: white;
+    padding: 1rem 2rem;
+    font-family: 'Noto Serif JP', serif;
+    font-size: 0.8rem;
+    margin-top: 10px;
+    clip-path: polygon(10px 0%, 100% 0%, calc(100% - 10px) 100%, 0% 100%);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    animation: slideIn 0.5s ease forwards;
+  }
+  @keyframes slideIn {
+    from { transform: translateX(100%); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  /* ====== INTERACTIVE BUTTON ANIMATION ====== */
+  .card-btn, .btn-primary, .btn-order {
+    cursor: none;
+    pointer-events: auto; /* Pastikan bisa diklik */
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  
+  /* Animasi "Pop" saat diklik */
+  .card-btn:active, .btn-primary:active, .btn-order:active {
+    transform: scale(0.85);
+  }
+
+  /* ====== STYLES DARI KODE ASLI (DISEDERHANAKAN) ====== */
+  /* (Bagian CSS lainnya tetap sama seperti kode Anda sebelumnya) */
+  body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 0; opacity: 0.4; }
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1.5rem 4rem; display: flex; justify-content: space-between; align-items: center; background: rgba(242, 237, 227, 0.85); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(74, 140, 80, 0.2); }
+  .nav-logo { font-family: 'Shippori Mincho', serif; font-size: 1.5rem; font-weight: 800; color: var(--matcha-deep); letter-spacing: 0.05em; line-height: 1; }
+  .nav-logo span { color: var(--gold); }
+  .nav-logo small { display: block; font-size: 0.6rem; letter-spacing: 0.3em; font-weight: 400; color: var(--matcha-mid); text-transform: uppercase; }
+  .nav-links { display: flex; gap: 3rem; list-style: none; }
+  .nav-links a { text-decoration: none; font-family: 'Noto Serif JP', serif; font-size: 0.8rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--matcha-dark); position: relative; transition: color 0.3s; }
+  .nav-cta { background: var(--matcha-deep); color: var(--matcha-cream) !important; padding: 0.6rem 1.5rem; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); }
+  
+  .hero { min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; position: relative; overflow: hidden; }
+  .hero-left { background: var(--matcha-deep); display: flex; flex-direction: column; justify-content: center; padding: 8rem 5rem 5rem 5rem; position: relative; }
+  .hero-title { font-family: 'Shippori Mincho', serif; font-size: clamp(3rem, 5vw, 5.5rem); color: var(--warm-white); line-height: 1.05; margin-bottom: 1.5rem; }
+  .hero-title .italic { font-style: italic; color: var(--gold-light); }
+  .btn-primary { background: var(--gold); color: var(--matcha-deep); padding: 1rem 2.5rem; border: none; font-weight: 600; clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%); }
+  
+  .hero-right { background: var(--matcha-cream); position: relative; display: flex; align-items: center; justify-content: center; }
+  .cup-visual { position: relative; z-index: 2; animation: floatCup 6s ease-in-out infinite; }
+  @keyframes floatCup { 0%, 100% { transform: translateY(0px) rotate(-2deg); } 50% { transform: translateY(-20px) rotate(2deg); } }
+
+  .section-menu { padding: 8rem 5rem; background: var(--matcha-paper); }
+  .menu-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .menu-card { background: var(--warm-white); padding: 3rem 2.5rem; position: relative; border: 1px solid rgba(74, 140, 80, 0.08); }
+  .card-name { font-family: 'Shippori Mincho', serif; font-size: 1.5rem; color: var(--matcha-deep); }
+  .card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 1.5rem; }
+  .card-price { font-family: 'Shippori Mincho', serif; font-size: 1.4rem; color: var(--matcha-dark); }
+  .card-btn { width: 45px; height: 45px; background: var(--matcha-deep); border: none; color: white; font-size: 1.5rem; clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%); display: flex; align-items: center; justify-content: center; }
+  
+  /* Scroll reveal */
+  .reveal { opacity: 0; transform: translateY(40px); transition: 0.8s all ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  /* Perbaikan Responsif Ringkas */
+  @media (max-width: 992px) {
+    .hero, .menu-grid { grid-template-columns: 1fr; }
+    .hero-right { min-height: 400px; }
+    nav { padding: 1rem 2rem; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div id="toast-container"></div>
+
+<nav>
+  <div class="nav-logo">抹茶 <span>Midori</span><small>Authentic Japanese Matcha</small></div>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#">Story</a></li>
+    <li><a href="#" class="nav-cta">Pesan Sekarang</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-left">
+    <h1 class="hero-title">Rasa <span class="italic">Autentik</span><br>Jepang</h1>
+    <p style="color: var(--matcha-pale); margin-bottom: 2rem;">Matcha kualitas ceremonial dari Uji, Kyoto.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="document.getElementById('menu').scrollIntoView({behavior:'smooth'})">Lihat Menu →</button>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="cup-visual">
+       <img src="https://cdn-icons-png.flaticon.com/512/3234/3234857.png" width="200" alt="Matcha Cup">
+    </div>
+  </div>
+</section>
+
+<section class="section-menu" id="menu">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <h2 style="font-size: 3rem; color: var(--matcha-deep);">Menu Pilihan</h2>
+  </div>
+
+  <div class="menu-grid">
+    <div class="menu-card reveal">
+      <div class="card-name">Classic Matcha</div>
+      <p style="font-size: 0.8rem; margin: 1rem 0;">Pure Uji Matcha & Steamed Milk.</p>
+      <div class="card-footer">
+        <div class="card-price">38k</div>
+        <button class="card-btn" onclick="addToCart('Classic Matcha')">+</button>
+      </div>
+    </div>
+
+    <div class="menu-card reveal">
+      <div class="card-name">Dirty Matcha</div>
+      <p style="font-size: 0.8rem; margin: 1rem 0;">Matcha with Espresso Shot.</p>
+      <div class="card-footer">
+        <div class="card-price">48k</div>
+        <button class="card-btn" onclick="addToCart('Dirty Matcha')">+</button>
+      </div>
+    </div>
+
+    <div class="menu-card reveal">
+      <div class="card-name">Oatmilk Matcha</div>
+      <p style="font-size: 0.8rem; margin: 1rem 0;">Plant-based creamy goodness.</p>
+      <div class="card-footer">
+        <div class="card-price">45k</div>
+        <button class="card-btn" onclick="addToCart('Oatmilk Matcha')">+</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // 1. CUSTOM CURSOR LOGIC
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  const buttons = document.querySelectorAll('button, a');
+
+  document.addEventListener('mousemove', (e) => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    
+    // Ring mengikuti dengan sedikit delay (efek smooth)
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
+  });
+
+  buttons.forEach(btn => {
+    btn.addEventListener('mouseenter', () => {
+      cursor.classList.add('active');
+      cursorRing.classList.add('active');
+    });
+    btn.addEventListener('mouseleave', () => {
+      cursor.classList.remove('active');
+      cursorRing.classList.remove('active');
+    });
+  });
+
+  // 2. ADD TO CART ANIMATION & LOGIC
+  function addToCart(itemName) {
+    // Buat notifikasi toast
+    const container = document.getElementById('toast-container');
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `🍵 <b>${itemName}</b> ditambahkan ke keranjang!`;
+    
+    container.appendChild(toast);
+
+    // Hapus notifikasi setelah 3 detik
+    setTimeout(() => {
+      toast.style.opacity = '0';
+      toast.style.transform = 'translateX(100%)';
+      toast.style.transition = '0.5s';
+      setTimeout(() => toast.remove(), 500);
+    }, 3000);
+  }
+
+  // 3. SCROLL REVEAL LOGIC
+  const observerOptions = { threshold: 0.1 };
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, observerOptions);
+
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+
+</body>
+</html>
